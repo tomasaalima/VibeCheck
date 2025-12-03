@@ -3,6 +3,7 @@ using VibeCheckAPI_Dotnet8.Data.Context;
 using System.Security.Claims;
 using VibeCheckAPI_Dotnet8.Services;
 using VibeCheckAPI_Dotnet8.Repositories;
+using VibeCheckAPI_Dotnet8.Database.Adapters;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,9 +22,23 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Configuração do Entity Framework com PostgreSQL
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Configuração de banco via Adapter (Postgres / SqlServer)
+var dbProvider = builder.Configuration["DatabaseProvider"] ?? "Postgres";
+
+if (dbProvider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseSqlServer(builder.Configuration.GetConnectionString("SqlServerConnection")));
+
+    builder.Services.AddScoped<IDatabaseAdapter, SqlServerDatabaseAdapter>();
+}
+else // Postgres como padrão
+{
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+    builder.Services.AddScoped<IDatabaseAdapter, PostgresDatabaseAdapter>();
+}
 
 // Serviços de domínio
 builder.Services.AddScoped<IRegistroEmocionalService, RegistroEmocionalService>();
