@@ -61,11 +61,10 @@ namespace VibeCheckAPI_Dotnet8.Controllers
 
         [HttpGet("verificar-codigo")]
         [Authorize(Policy = "ApenasAluno")]
-        public async Task<ActionResult<IEnumerable<TurmaDTO>>> VerificarCodigo(string codigo)
+        public async Task<ActionResult<VerificarCodigoResponseDTO>> VerificarCodigo(string codigo)
         {
-            var codigoValido = await _avaliacaoService.VerificarCodigo(codigo);
-
-            return Ok(codigoValido);
+            var resultado = await _avaliacaoService.VerificarCodigoAsync(codigo);
+            return Ok(resultado);
         }
 
         [HttpGet("dashboard")]

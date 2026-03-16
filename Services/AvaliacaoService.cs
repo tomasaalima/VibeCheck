@@ -10,7 +10,7 @@ public interface IAvaliacaoService
 {
     Task<CodigoAvaliacaoResponseDTO> GerarCodigoCheckinAsync(string googleId, string nomeTurma, int validadeSegundos);
     Task<CodigoAvaliacaoResponseDTO> GerarCodigoCheckoutAsync(string googleId, string nomeTurma, int validadeSegundos);
-    Task<bool> VerificarCodigo(string codigo);
+    Task<VerificarCodigoResponseDTO> VerificarCodigoAsync(string codigo);
 }
 
 public class AvaliacaoService : IAvaliacaoService
@@ -82,9 +82,18 @@ public class AvaliacaoService : IAvaliacaoService
         return await CriarAvaliacaoAsync(TipoAvaliacao.Checkout, turma!, validadeSegundos);
     }
 
-    public async Task<bool> VerificarCodigo(string codigo)
+    public async Task<VerificarCodigoResponseDTO> VerificarCodigoAsync(string codigo)
     {
         var avaliacao = await _uow.AvaliacaoRepository.ObterAsync(a => a.Codigo == codigo);
-        return avaliacao != null && avaliacao.Ativa;
+        if (avaliacao is null)
+        {
+            return new VerificarCodigoResponseDTO { Valido = false, Tipo = null };
+        }
+
+        return new VerificarCodigoResponseDTO
+        {
+            Valido = avaliacao.Ativa,
+            Tipo = avaliacao.TipoAvaliacao == TipoAvaliacao.Checkin ? "checkin" : "checkout"
+        };
     }
 }
